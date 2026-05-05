@@ -1,0 +1,278 @@
+/* ============================================================
+   LiquidGlass v2 — glass primitives & photo transitions
+   ============================================================ */
+
+/* ---------- Base glass primitive ----------
+   The 4-layer "sandwich":
+   1. ::before  — distorted backdrop (blur + saturate + url(#filter))
+   2. ::after   — specular highlight (inner border with light gradient)
+   3. background — semi-transparent tint
+   4. content   — your actual children
+*/
+.glass {
+  position: relative;
+  isolation: isolate;
+  border: 1px solid var(--glass-stroke);
+  border-radius: var(--radius);
+  background: var(--glass-tint);
+  color: var(--ink);
+  box-shadow: var(--glass-shadow);
+  overflow: hidden;
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  backdrop-filter: blur(18px) saturate(160%);
+}
+
+.glass::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  border-radius: inherit;
+  /* feTurbulence-driven distortion ON the backdrop */
+  filter: url(#lg-distortion);
+  -webkit-backdrop-filter: blur(2px);
+  backdrop-filter: blur(2px);
+  opacity: 0.9;
+}
+
+.glass::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  /* Specular highlight — fake the curvature of the glass edge */
+  background:
+    linear-gradient(
+      135deg,
+      var(--glass-spec) 0%,
+      transparent 25%,
+      transparent 75%,
+      color-mix(in srgb, var(--accent-2) 25%, transparent) 100%
+    );
+  opacity: 0.55;
+  mix-blend-mode: overlay;
+}
+[data-theme="light"] .glass::after { mix-blend-mode: soft-light; opacity: 0.7; }
+
+.glass > * { position: relative; z-index: 1; }
+
+/* Variants */
+.glass--soft {
+  background: var(--glass-tint-soft);
+  border-color: var(--glass-stroke-soft);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+  backdrop-filter: blur(14px) saturate(140%);
+}
+.glass--card {
+  background: var(--glass-tint-strong);
+  border-color: var(--glass-stroke);
+  border-radius: var(--radius-lg);
+}
+.glass--pill {
+  border-radius: 999px;
+}
+.glass--circle {
+  border-radius: 50%;
+}
+.glass--dock {
+  border-radius: 999px;
+}
+
+/* Falback for browsers without backdrop-filter */
+@supports not (backdrop-filter: blur(1px)) {
+  .glass {
+    background: color-mix(in srgb, var(--bg-flat) 80%, var(--accent) 12%);
+  }
+}
+
+/* ============================================================
+   PHOTO TRANSITIONS — used by JS via data-transition on stage
+   ============================================================ */
+
+.viewer__stage[data-transition] .slide--current,
+.viewer__stage[data-transition] .slide--next {
+  will-change: transform, opacity, filter, clip-path;
+}
+
+/* ---------- Common state ---------- */
+.viewer__stage .slide--current { animation-fill-mode: both; }
+.viewer__stage .slide--next    { animation-fill-mode: both; }
+
+/* ---------- 1) LIQUID MORPH ---------- */
+.viewer__stage[data-transition="liquid-morph"] .slide--current {
+  animation: t-morph-out 1400ms var(--ease) forwards;
+}
+.viewer__stage[data-transition="liquid-morph"] .slide--next {
+  animation: t-morph-in 1400ms var(--ease) forwards;
+}
+@keyframes t-morph-out {
+  0%   { opacity: 1; filter: url(#lg-ripple) blur(0px) saturate(1); transform: scale(1); }
+  50%  { opacity: 1; filter: url(#lg-ripple) blur(10px) saturate(1.4); transform: scale(1.04); }
+  100% { opacity: 0; filter: url(#lg-ripple) blur(20px) saturate(1.6); transform: scale(1.08); }
+}
+@keyframes t-morph-in {
+  0%   { opacity: 0; filter: url(#lg-ripple) blur(20px) saturate(1.6); transform: scale(1.08); }
+  60%  { opacity: 1; filter: url(#lg-ripple) blur(8px) saturate(1.3); transform: scale(1.02); }
+  100% { opacity: 1; filter: blur(0px) saturate(1); transform: scale(1); }
+}
+.viewer__stage[data-transition="liquid-morph"] .liquid-mask {
+  animation: t-morph-mask 1400ms var(--ease) forwards;
+}
+@keyframes t-morph-mask {
+  0%   { opacity: 0; }
+  50%  { opacity: 0.35; }
+  100% { opacity: 0; }
+}
+
+/* ---------- 2) GLASS WIPE ---------- */
+.viewer__stage[data-transition="glass-wipe"] .slide--current {
+  animation: t-wipe-out 1400ms var(--ease) forwards;
+}
+.viewer__stage[data-transition="glass-wipe"] .slide--next {
+  animation: t-wipe-in 1400ms var(--ease) forwards;
+}
+@keyframes t-wipe-out {
+  0%   { opacity: 1; clip-path: inset(0 0 0 0); }
+  100% { opacity: 1; clip-path: inset(0 100% 0 0); }
+}
+@keyframes t-wipe-in {
+  0%   { opacity: 1; clip-path: inset(0 100% 0 0); }
+  100% { opacity: 1; clip-path: inset(0 0 0 0); }
+}
+.viewer__stage[data-transition="glass-wipe"] .liquid-mask { opacity: 1; }
+.viewer__stage[data-transition="glass-wipe"] .liquid-mask__blob {
+  background: linear-gradient(90deg,
+    transparent 0%,
+    color-mix(in srgb, var(--accent-2) 60%, transparent) 40%,
+    rgba(255,255,255,0.35) 50%,
+    color-mix(in srgb, var(--accent) 50%, transparent) 60%,
+    transparent 100%);
+  width: 24%;
+  position: absolute;
+  top: 0; bottom: 0; left: -25%;
+  background-size: cover;
+  filter: url(#lg-distortion-thin) blur(3px);
+  animation: t-wipe-bar 1400ms var(--ease) forwards;
+  border-radius: 0;
+  inset: auto;
+}
+@keyframes t-wipe-bar {
+  0%   { left: -25%; }
+  100% { left: 105%; }
+}
+
+/* ---------- 3) COSMIC PORTAL ---------- */
+.viewer__stage[data-transition="cosmic-portal"] .slide--current {
+  animation: t-portal-out 1400ms var(--ease) forwards;
+}
+.viewer__stage[data-transition="cosmic-portal"] .slide--next {
+  animation: t-portal-in 1400ms var(--ease) forwards;
+}
+@keyframes t-portal-out {
+  0%   { opacity: 1; transform: scale(1); filter: blur(0); }
+  60%  { opacity: 1; transform: scale(0.98); filter: blur(1px) brightness(0.85); }
+  100% { opacity: 0; transform: scale(0.96); filter: blur(2px) brightness(0.7); }
+}
+@keyframes t-portal-in {
+  0%   { opacity: 1; clip-path: circle(0% at 50% 50%); transform: scale(1.15); filter: hue-rotate(40deg) saturate(1.4); }
+  60%  { opacity: 1; clip-path: circle(75% at 50% 50%); transform: scale(1.04); filter: hue-rotate(10deg) saturate(1.15); }
+  100% { opacity: 1; clip-path: circle(120% at 50% 50%); transform: scale(1); filter: none; }
+}
+.viewer__stage[data-transition="cosmic-portal"] .liquid-mask { opacity: 1; }
+.viewer__stage[data-transition="cosmic-portal"] .liquid-mask__blob {
+  background: radial-gradient(circle, transparent 40%, color-mix(in srgb, var(--accent-2) 80%, transparent) 60%, transparent 75%);
+  filter: url(#lg-distortion-thin) blur(2px);
+  animation: t-portal-ring 1400ms var(--ease) forwards;
+  inset: 0;
+  border-radius: 0;
+  position: absolute;
+}
+@keyframes t-portal-ring {
+  0%   { transform: scale(0.05); opacity: 1; }
+  60%  { transform: scale(1.1); opacity: 0.9; }
+  100% { transform: scale(1.6); opacity: 0; }
+}
+
+/* ---------- 4) REFRACTION SLIDE ---------- */
+.viewer__stage[data-transition="refraction-slide"] .slide--current {
+  animation: t-slide-out 1300ms var(--ease) forwards;
+}
+.viewer__stage[data-transition="refraction-slide"] .slide--next {
+  animation: t-slide-in 1300ms var(--ease) forwards;
+}
+@keyframes t-slide-out {
+  0%   { opacity: 1; transform: translateX(0); filter: none; }
+  100% { opacity: 1; transform: translateX(-105%); filter: blur(2px); }
+}
+@keyframes t-slide-in {
+  0%   { opacity: 1; transform: translateX(105%); filter: blur(2px); }
+  100% { opacity: 1; transform: translateX(0); filter: none; }
+}
+.viewer__stage[data-transition="refraction-slide"] .liquid-mask { opacity: 1; }
+.viewer__stage[data-transition="refraction-slide"] .liquid-mask__blob {
+  position: absolute;
+  inset: auto;
+  top: 0; bottom: 0;
+  width: 180px;
+  left: -180px;
+  background:
+    linear-gradient(90deg,
+      transparent 0%,
+      color-mix(in srgb, var(--accent-2) 50%, transparent) 30%,
+      rgba(255,255,255,0.5) 50%,
+      color-mix(in srgb, var(--accent) 60%, transparent) 70%,
+      transparent 100%);
+  filter: url(#lg-distortion-thin) blur(4px);
+  animation: t-slide-edge 1300ms var(--ease) forwards;
+  border-radius: 0;
+}
+@keyframes t-slide-edge {
+  0%   { left: -180px; }
+  100% { left: calc(100% + 180px); }
+}
+
+/* ---------- 5) LIQUIFY PIXELS ---------- */
+.viewer__stage[data-transition="liquify-pixels"] .slide--current {
+  animation: t-liquify-out 1500ms var(--ease) forwards;
+}
+.viewer__stage[data-transition="liquify-pixels"] .slide--next {
+  animation: t-liquify-in 1500ms var(--ease) forwards;
+}
+@keyframes t-liquify-out {
+  0%   { opacity: 1; filter: url(#lg-ripple) contrast(1) blur(0); transform: scale(1); }
+  35%  { opacity: 1; filter: url(#lg-ripple) contrast(1.6) blur(4px) saturate(1.4); transform: scale(1.02); }
+  65%  { opacity: 1; filter: url(#lg-ripple) contrast(2.4) blur(14px) saturate(1.8); transform: scale(1.05); }
+  100% { opacity: 0; filter: url(#lg-ripple) contrast(3) blur(22px) saturate(2); transform: scale(1.08); }
+}
+@keyframes t-liquify-in {
+  0%   { opacity: 0; filter: url(#lg-ripple) contrast(3) blur(22px) saturate(2); transform: scale(1.08); }
+  45%  { opacity: 1; filter: url(#lg-ripple) contrast(1.8) blur(8px) saturate(1.4); transform: scale(1.03); }
+  100% { opacity: 1; filter: blur(0) saturate(1); transform: scale(1); }
+}
+.viewer__stage[data-transition="liquify-pixels"] .liquid-mask { opacity: 1; }
+.viewer__stage[data-transition="liquify-pixels"] .liquid-mask__blob {
+  background:
+    radial-gradient(circle at 30% 30%, color-mix(in srgb, var(--accent-2) 60%, transparent), transparent 35%),
+    radial-gradient(circle at 70% 70%, color-mix(in srgb, var(--accent) 60%, transparent), transparent 40%);
+  filter: url(#lg-distortion) blur(8px);
+  animation: t-liquify-blobs 1500ms var(--ease) forwards;
+}
+@keyframes t-liquify-blobs {
+  0%   { opacity: 0; transform: scale(0.8); }
+  50%  { opacity: 0.65; transform: scale(1.1); }
+  100% { opacity: 0; transform: scale(1.2); }
+}
+
+/* ============================================================
+   INTERACTION HOVER (glass cards subtle "tilt")
+   ============================================================ */
+.glass--card {
+  transition: transform 480ms var(--ease), box-shadow 480ms var(--ease), border-color 240ms var(--ease);
+}
+.glass--card:hover {
+  transform: translateY(-3px);
+  border-color: color-mix(in srgb, var(--accent-2) 50%, var(--glass-stroke));
+}
