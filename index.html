@@ -1,0 +1,523 @@
+<!doctype html>
+<html lang="uk" data-theme="dark" data-accent="cosmic">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#02030a" />
+    <title>LiquidGlass v2 · Cosmic Photo Showcase</title>
+    <meta
+      name="description"
+      content="Демонстрація LiquidGlass v2 — переключення фото з ефектом рідкого скла, космічна чорно-синя палітра, світла та темна теми."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles/main.css" />
+    <link rel="stylesheet" href="styles/glass.css" />
+    <link rel="icon" href="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><defs><radialGradient id='g' cx='50%25' cy='50%25' r='50%25'><stop offset='0%25' stop-color='%2380c8ff'/><stop offset='60%25' stop-color='%23123fff'/><stop offset='100%25' stop-color='%2302030a'/></radialGradient></defs><circle cx='32' cy='32' r='30' fill='url(%23g)'/></svg>" />
+  </head>
+  <body>
+    <!-- ======= SVG FILTERS (LiquidGlass v2 core) ======= -->
+    <svg class="lg-svg" aria-hidden="true" focusable="false">
+      <defs>
+        <!-- Primary distortion: stable, subtle ripple for static glass surfaces -->
+        <filter id="lg-distortion" x="-10%" y="-10%" width="120%" height="120%" filterUnits="objectBoundingBox">
+          <feTurbulence type="fractalNoise" baseFrequency="0.012 0.018" numOctaves="2" seed="9" result="noise">
+            <animate attributeName="seed" from="1" to="120" dur="22s" repeatCount="indefinite" />
+          </feTurbulence>
+          <feGaussianBlur in="noise" stdDeviation="1.6" result="softNoise" />
+          <feComponentTransfer in="softNoise" result="mapped">
+            <feFuncR type="gamma" amplitude="1" exponent="6" offset="0.4" />
+            <feFuncG type="gamma" amplitude="0" exponent="1" offset="0" />
+            <feFuncB type="gamma" amplitude="0" exponent="1" offset="0.5" />
+          </feComponentTransfer>
+          <feDisplacementMap in="SourceGraphic" in2="mapped" scale="42" xChannelSelector="R" yChannelSelector="B" />
+        </filter>
+
+        <!-- Light distortion for thin/edge bars -->
+        <filter id="lg-distortion-thin" x="-5%" y="-15%" width="110%" height="130%">
+          <feTurbulence type="fractalNoise" baseFrequency="0.02 0.04" numOctaves="1" seed="3" result="n" />
+          <feGaussianBlur in="n" stdDeviation="1.4" result="sn" />
+          <feDisplacementMap in="SourceGraphic" in2="sn" scale="22" xChannelSelector="R" yChannelSelector="G" />
+        </filter>
+
+        <!-- Heavy ripple used during photo transitions (animated by JS) -->
+        <filter id="lg-ripple" x="-15%" y="-15%" width="130%" height="130%">
+          <feTurbulence type="fractalNoise" baseFrequency="0.014 0.022" numOctaves="2" seed="42" result="rn">
+            <animate attributeName="seed" from="1" to="200" dur="6s" repeatCount="indefinite" />
+          </feTurbulence>
+          <feGaussianBlur in="rn" stdDeviation="2" result="rsn" />
+          <feDisplacementMap id="lg-ripple-map" in="SourceGraphic" in2="rsn" scale="0" xChannelSelector="R" yChannelSelector="B" />
+        </filter>
+
+        <!-- Liquify mask used by Cosmic Portal effect -->
+        <radialGradient id="portal-grad" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#fff" stop-opacity="1" />
+          <stop offset="60%" stop-color="#fff" stop-opacity="0.6" />
+          <stop offset="100%" stop-color="#fff" stop-opacity="0" />
+        </radialGradient>
+      </defs>
+    </svg>
+
+    <!-- ======= COSMIC BACKGROUND ======= -->
+    <div class="cosmos" aria-hidden="true">
+      <div class="cosmos__nebula cosmos__nebula--a"></div>
+      <div class="cosmos__nebula cosmos__nebula--b"></div>
+      <div class="cosmos__nebula cosmos__nebula--c"></div>
+      <div class="cosmos__grid"></div>
+      <canvas class="cosmos__stars" id="starfield"></canvas>
+      <div class="cosmos__vignette"></div>
+    </div>
+
+    <!-- ======= TOP NAV ======= -->
+    <header class="topbar">
+      <a class="brand" href="#top">
+        <span class="brand__mark" aria-hidden="true">
+          <span class="brand__core"></span>
+        </span>
+        <span class="brand__name">
+          LiquidGlass <em>v2</em>
+        </span>
+      </a>
+
+      <nav class="nav glass glass--pill" aria-label="Основна навігація">
+        <a href="#showcase">Showcase</a>
+        <a href="#effects">Ефекти</a>
+        <a href="#features">Фішки</a>
+        <a href="#palette">Палітра</a>
+      </nav>
+
+      <div class="topbar__actions">
+        <button class="glass glass--pill chip" id="accentToggle" type="button" aria-pressed="false" title="Перемкнути акцент">
+          <span class="chip__dot"></span>
+          <span class="chip__label" data-accent-label>Cosmic Blue</span>
+        </button>
+        <button class="glass glass--circle theme-toggle" id="themeToggle" type="button" aria-label="Перемкнути тему">
+          <svg class="theme-toggle__icon theme-toggle__icon--sun" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="4" />
+            <g stroke-linecap="round">
+              <line x1="12" y1="2.5" x2="12" y2="5" />
+              <line x1="12" y1="19" x2="12" y2="21.5" />
+              <line x1="2.5" y1="12" x2="5" y2="12" />
+              <line x1="19" y1="12" x2="21.5" y2="12" />
+              <line x1="5.2" y1="5.2" x2="6.9" y2="6.9" />
+              <line x1="17.1" y1="17.1" x2="18.8" y2="18.8" />
+              <line x1="5.2" y1="18.8" x2="6.9" y2="17.1" />
+              <line x1="17.1" y1="6.9" x2="18.8" y2="5.2" />
+            </g>
+          </svg>
+          <svg class="theme-toggle__icon theme-toggle__icon--moon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" />
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- ======= HERO ======= -->
+    <main id="top">
+      <section class="hero" aria-labelledby="hero-title">
+        <div class="hero__halo" aria-hidden="true"></div>
+        <p class="hero__eyebrow">
+          <span class="hero__eyebrow-dot"></span>
+          v2.0 · Liquid Glass · Cosmic Edition
+        </p>
+        <h1 id="hero-title" class="hero__title">
+          Рідке скло <br />
+          <span class="hero__title-grad">для космічних інтерфейсів</span>
+        </h1>
+        <p class="hero__lead">
+          Демо інноваційних анімацій переключення фото на новій <strong>LiquidGlass v2</strong>.
+          SVG-рефракція, динамічний specular-light, blob-морфінг та портальні переходи —
+          в чорно-синій космічній палітрі зі світлою та темною темами.
+        </p>
+
+        <div class="hero__cta">
+          <a class="glass glass--pill cta cta--primary" href="#showcase">
+            <span>Запустити шоукейс</span>
+            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+              <path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </a>
+          <a class="glass glass--pill cta" href="#effects">Подивитись ефекти</a>
+        </div>
+
+        <ul class="hero__stats">
+          <li class="glass glass--soft stat">
+            <span class="stat__num">5</span>
+            <span class="stat__label">Ефектів переходу</span>
+          </li>
+          <li class="glass glass--soft stat">
+            <span class="stat__num">2</span>
+            <span class="stat__label">Теми</span>
+          </li>
+          <li class="glass glass--soft stat">
+            <span class="stat__num">60</span>
+            <span class="stat__label">FPS GPU-рендер</span>
+          </li>
+          <li class="glass glass--soft stat">
+            <span class="stat__num">0</span>
+            <span class="stat__label">залежностей</span>
+          </li>
+        </ul>
+      </section>
+
+      <!-- ======= MAIN SHOWCASE ======= -->
+      <section id="showcase" class="showcase" aria-labelledby="showcase-title">
+        <header class="section-head">
+          <p class="section-eyebrow">01 · Showcase</p>
+          <h2 id="showcase-title" class="section-title">Переключення фото на рідкому склі</h2>
+          <p class="section-lead">
+            Обери ефект — і дивись, як один кадр перетворюється в інший крізь шар анімованого
+            рідкого скла. Кожен перехід будується на SVG-displacement + GPU-композитингу.
+          </p>
+        </header>
+
+        <div class="viewer">
+          <!-- Stacked photo layers -->
+          <div class="viewer__stage" id="viewerStage" aria-live="polite">
+            <div class="slide slide--current">
+              <div class="slide__img" data-slide-index="0"></div>
+              <div class="slide__noise"></div>
+            </div>
+            <div class="slide slide--next">
+              <div class="slide__img" data-slide-index="1"></div>
+              <div class="slide__noise"></div>
+            </div>
+
+            <!-- Liquid mask overlay -->
+            <div class="liquid-mask" aria-hidden="true">
+              <div class="liquid-mask__blob"></div>
+            </div>
+
+            <!-- Floating glass info card -->
+            <div class="glass glass--card viewer__card">
+              <div class="viewer__card-row">
+                <span class="viewer__card-eyebrow" id="slideEyebrow">Кадр 01</span>
+                <span class="viewer__card-effect" id="slideEffectName">Liquid Morph</span>
+              </div>
+              <h3 class="viewer__card-title" id="slideTitle">Andromeda Drift</h3>
+              <p class="viewer__card-text" id="slideText">
+                М’яка SVG-дисторсія з обертанням турбулентного шуму — кадр стікає в наступний, наче ртуть.
+              </p>
+            </div>
+
+            <!-- Glass control dock -->
+            <div class="glass glass--dock viewer__dock">
+              <button class="dock-btn" id="prevBtn" type="button" aria-label="Попереднє фото">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </button>
+              <button class="dock-btn dock-btn--play" id="playBtn" type="button" aria-pressed="false" aria-label="Автовідтворення">
+                <svg class="ic-play" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M8 5v14l11-7z" />
+                </svg>
+                <svg class="ic-pause" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M7 5h4v14H7zM13 5h4v14h-4z" />
+                </svg>
+              </button>
+              <button class="dock-btn" id="nextBtn" type="button" aria-label="Наступне фото">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </button>
+              <span class="dock-divider" aria-hidden="true"></span>
+              <div class="dock-progress" aria-hidden="true">
+                <div class="dock-progress__bar" id="progressBar"></div>
+              </div>
+              <span class="dock-counter">
+                <span id="counterCurrent">01</span>
+                <em>/</em>
+                <span id="counterTotal">06</span>
+              </span>
+            </div>
+          </div>
+
+          <!-- Effect picker sidebar -->
+          <aside class="viewer__rail" aria-label="Перелік ефектів">
+            <h3 class="viewer__rail-title">Ефект переходу</h3>
+            <ul class="effects" id="effectList" role="listbox" aria-label="Виберіть ефект">
+              <li>
+                <button class="glass glass--soft effect" type="button" role="option" data-effect="liquid-morph" aria-selected="true">
+                  <span class="effect__num">01</span>
+                  <span class="effect__name">Liquid Morph</span>
+                  <span class="effect__desc">SVG displacement-морф</span>
+                </button>
+              </li>
+              <li>
+                <button class="glass glass--soft effect" type="button" role="option" data-effect="glass-wipe">
+                  <span class="effect__num">02</span>
+                  <span class="effect__name">Glass Wipe</span>
+                  <span class="effect__desc">Шторка з рідкого скла</span>
+                </button>
+              </li>
+              <li>
+                <button class="glass glass--soft effect" type="button" role="option" data-effect="cosmic-portal">
+                  <span class="effect__num">03</span>
+                  <span class="effect__name">Cosmic Portal</span>
+                  <span class="effect__desc">Радіальний скляний портал</span>
+                </button>
+              </li>
+              <li>
+                <button class="glass glass--soft effect" type="button" role="option" data-effect="refraction-slide">
+                  <span class="effect__num">04</span>
+                  <span class="effect__name">Refraction Slide</span>
+                  <span class="effect__desc">Слайд з рефракційним краєм</span>
+                </button>
+              </li>
+              <li>
+                <button class="glass glass--soft effect" type="button" role="option" data-effect="liquify-pixels">
+                  <span class="effect__num">05</span>
+                  <span class="effect__name">Liquify Pixels</span>
+                  <span class="effect__desc">Піксельний liquify</span>
+                </button>
+              </li>
+            </ul>
+
+            <div class="viewer__hint glass glass--soft">
+              <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+                <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.5" />
+                <path d="M12 8v5M12 16h.01" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+              </svg>
+              <span>Стрілки <kbd>←</kbd>/<kbd>→</kbd>, пробіл — пауза, <kbd>1–5</kbd> — ефекти.</span>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- ======= EFFECTS GRID ======= -->
+      <section id="effects" class="effects-grid" aria-labelledby="effects-title">
+        <header class="section-head">
+          <p class="section-eyebrow">02 · Effects</p>
+          <h2 id="effects-title" class="section-title">Каталог анімацій</h2>
+          <p class="section-lead">
+            П’ять способів, як LiquidGlass v2 переводить один кадр в інший. Усі ефекти GPU-friendly,
+            працюють у Chromium / Safari / Firefox (з graceful fallback на blur).
+          </p>
+        </header>
+
+        <div class="cards">
+          <article class="glass glass--card card" data-card="liquid-morph">
+            <span class="card__index">01</span>
+            <div class="card__preview card__preview--morph">
+              <div class="card__photo card__photo--a"></div>
+              <div class="card__photo card__photo--b"></div>
+            </div>
+            <h3 class="card__title">Liquid Morph</h3>
+            <p class="card__text">
+              Найбільш «ртутний» перехід. Зростає <code>scale</code> displacement-фільтра — кадр
+              «закипає» — і зменшується вже на новому фото.
+            </p>
+            <ul class="card__tags">
+              <li>SVG</li><li>feDisplacementMap</li><li>blur</li>
+            </ul>
+          </article>
+
+          <article class="glass glass--card card" data-card="glass-wipe">
+            <span class="card__index">02</span>
+            <div class="card__preview card__preview--wipe">
+              <div class="card__photo card__photo--a"></div>
+              <div class="card__photo card__photo--b"></div>
+              <div class="card__wipe-bar"></div>
+            </div>
+            <h3 class="card__title">Glass Wipe</h3>
+            <p class="card__text">
+              Вертикальна скляна шторка з власною дисторсією й specular-світлом проходить кадром,
+              «протягуючи» наступне зображення.
+            </p>
+            <ul class="card__tags">
+              <li>backdrop-filter</li><li>clip-path</li>
+            </ul>
+          </article>
+
+          <article class="glass glass--card card" data-card="cosmic-portal">
+            <span class="card__index">03</span>
+            <div class="card__preview card__preview--portal">
+              <div class="card__photo card__photo--a"></div>
+              <div class="card__photo card__photo--b"></div>
+              <div class="card__portal"></div>
+            </div>
+            <h3 class="card__title">Cosmic Portal</h3>
+            <p class="card__text">
+              Кругла скляна лінза розширюється з центру — крізь неї видно «майбутній» кадр з
+              дисторсією й хроматичною аберацією.
+            </p>
+            <ul class="card__tags">
+              <li>radial-mask</li><li>hue-rotate</li>
+            </ul>
+          </article>
+
+          <article class="glass glass--card card" data-card="refraction-slide">
+            <span class="card__index">04</span>
+            <div class="card__preview card__preview--slide">
+              <div class="card__photo card__photo--a"></div>
+              <div class="card__photo card__photo--b"></div>
+              <div class="card__edge"></div>
+            </div>
+            <h3 class="card__title">Refraction Slide</h3>
+            <p class="card__text">
+              Класичний слайд горизонтально, але край між кадрами — це 200px смуга рідкого скла з
+              викривленням і світловою хвилею.
+            </p>
+            <ul class="card__tags">
+              <li>translate3d</li><li>SVG-edge</li>
+            </ul>
+          </article>
+
+          <article class="glass glass--card card" data-card="liquify-pixels">
+            <span class="card__index">05</span>
+            <div class="card__preview card__preview--liquify">
+              <div class="card__photo card__photo--a"></div>
+              <div class="card__photo card__photo--b"></div>
+            </div>
+            <h3 class="card__title">Liquify Pixels</h3>
+            <p class="card__text">
+              Кадр спершу пікселізується, потім «розтікається» і збирається в новий. Найбільш
+              насичений, для драматичних переходів.
+            </p>
+            <ul class="card__tags">
+              <li>contrast</li><li>blur</li><li>displacement</li>
+            </ul>
+          </article>
+
+          <article class="glass glass--card card card--cta" data-card="custom">
+            <span class="card__index">+</span>
+            <h3 class="card__title">Свій ефект?</h3>
+            <p class="card__text">
+              Кожен ефект — це 30–60 рядків CSS + один SVG-фільтр. Готовий API
+              <code>LiquidGlass.transition(name)</code> робить твій перехід підключеним за 2 хвилини.
+            </p>
+            <div class="card__code glass glass--soft">
+              <code>LiquidGlass.transition(<em>"liquid-morph"</em>)</code>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- ======= FEATURES ======= -->
+      <section id="features" class="features" aria-labelledby="features-title">
+        <header class="section-head">
+          <p class="section-eyebrow">03 · Innovations</p>
+          <h2 id="features-title" class="section-title">Інноваційні фішки v2</h2>
+          <p class="section-lead">
+            Що змінилось у v2 порівняно з класичним glassmorphism — і чому воно справді виглядає як рідина.
+          </p>
+        </header>
+
+        <div class="features__grid">
+          <article class="glass glass--card feature">
+            <div class="feature__icon" aria-hidden="true">
+              <svg viewBox="0 0 32 32"><path d="M4 16c4-7 8-7 12 0s8 7 12 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></svg>
+            </div>
+            <h3>Анімований feTurbulence</h3>
+            <p>SVG-шум сам циклічно міняє <code>seed</code> — поверхня скла «дихає» навіть у спокої.</p>
+          </article>
+
+          <article class="glass glass--card feature">
+            <div class="feature__icon" aria-hidden="true">
+              <svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="11" fill="none" stroke="currentColor" stroke-width="2" /><path d="M10 16a6 6 0 0 0 12 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></svg>
+            </div>
+            <h3>Specular highlight</h3>
+            <p>Окремий шар з градієнтом імітує заломлення світла на ребрі скла, як у iOS 26.</p>
+          </article>
+
+          <article class="glass glass--card feature">
+            <div class="feature__icon" aria-hidden="true">
+              <svg viewBox="0 0 32 32"><rect x="5" y="5" width="22" height="22" rx="6" fill="none" stroke="currentColor" stroke-width="2" /><path d="M5 16h22M16 5v22" stroke="currentColor" stroke-width="2" /></svg>
+            </div>
+            <h3>4-шарова сендвіч-структура</h3>
+            <p>filter → overlay → specular → content. Кожен елемент має чітку відповідальність.</p>
+          </article>
+
+          <article class="glass glass--card feature">
+            <div class="feature__icon" aria-hidden="true">
+              <svg viewBox="0 0 32 32"><path d="M16 4l4 8 8 1-6 6 2 9-8-5-8 5 2-9-6-6 8-1z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" /></svg>
+            </div>
+            <h3>Космічна палітра</h3>
+            <p>Два акценти — глибокий <em>Cosmic Blue</em> і яскравий <em>Cosmic Sky</em>. Перемикаються одним кліком.</p>
+          </article>
+
+          <article class="glass glass--card feature">
+            <div class="feature__icon" aria-hidden="true">
+              <svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="6" fill="currentColor" /><path d="M16 2v4M16 26v4M2 16h4M26 16h4M6 6l3 3M23 23l3 3M6 26l3-3M23 9l3-3" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></svg>
+            </div>
+            <h3>Світло / темна тема</h3>
+            <p>Адаптивні токени, плавна крос-фейд анімація, збереження вибору в <code>localStorage</code>.</p>
+          </article>
+
+          <article class="glass glass--card feature">
+            <div class="feature__icon" aria-hidden="true">
+              <svg viewBox="0 0 32 32"><path d="M4 24l8-16 4 8 4-4 8 12z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" /></svg>
+            </div>
+            <h3>GPU-friendly</h3>
+            <p>Усі переходи на <code>transform</code>, <code>opacity</code>, <code>filter</code>. Жодних reflow.</p>
+          </article>
+        </div>
+      </section>
+
+      <!-- ======= PALETTE ======= -->
+      <section id="palette" class="palette" aria-labelledby="palette-title">
+        <header class="section-head">
+          <p class="section-eyebrow">04 · Palette</p>
+          <h2 id="palette-title" class="section-title">Космічно чорно-синій · космічно блакитний</h2>
+          <p class="section-lead">
+            Перемикайся між двома акцентами та темами — фон, скло й світло реагують одночасно.
+          </p>
+        </header>
+
+        <div class="palette__grid">
+          <button class="glass glass--card swatch" type="button" data-set-accent="cosmic">
+            <span class="swatch__chip swatch__chip--blue"></span>
+            <span class="swatch__name">Cosmic Blue</span>
+            <span class="swatch__hex">#0a1f7a · #1f3cff</span>
+            <span class="swatch__role">основний акцент</span>
+          </button>
+          <button class="glass glass--card swatch" type="button" data-set-accent="sky">
+            <span class="swatch__chip swatch__chip--sky"></span>
+            <span class="swatch__name">Cosmic Sky</span>
+            <span class="swatch__hex">#27a8ff · #7ed4ff</span>
+            <span class="swatch__role">світловий акцент</span>
+          </button>
+          <div class="glass glass--card swatch swatch--info">
+            <span class="swatch__chip swatch__chip--gradient"></span>
+            <span class="swatch__name">Liquid Gradient</span>
+            <span class="swatch__hex">linear · 135° · cosmic↔sky</span>
+            <span class="swatch__role">для CTA та specular</span>
+          </div>
+          <div class="glass glass--card swatch swatch--info">
+            <span class="swatch__chip swatch__chip--ink"></span>
+            <span class="swatch__name">Deep Ink</span>
+            <span class="swatch__hex">#02030a · #060924</span>
+            <span class="swatch__role">фон у темній темі</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ======= FOOTER ======= -->
+      <footer class="footer">
+        <div class="glass glass--card footer__card">
+          <div class="footer__row">
+            <div>
+              <p class="footer__brand">LiquidGlass <em>v2</em></p>
+              <p class="footer__sub">Demo by Cognition · 2026</p>
+            </div>
+            <ul class="footer__links">
+              <li><a href="#showcase">Showcase</a></li>
+              <li><a href="#effects">Ефекти</a></li>
+              <li><a href="#features">Фішки</a></li>
+              <li><a href="#palette">Палітра</a></li>
+            </ul>
+            <p class="footer__hint">
+              Оптимально на <strong>Chromium 121+</strong>, <strong>Safari 17+</strong>, <strong>Firefox 128+</strong>.
+            </p>
+          </div>
+        </div>
+      </footer>
+    </main>
+
+    <script src="js/main.js" defer></script>
+  </body>
+</html>
