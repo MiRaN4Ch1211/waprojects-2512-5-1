@@ -1,10 +1,10 @@
 /* ===============================================================
-   LiquidGlass v2 — site interactions
+   Capybara House — site interactions
    - Theme toggle (light/dark) with localStorage
-   - Accent toggle (cosmic blue / cosmic sky)
-   - Photo viewer with 5 transition effects
+   - Accent toggle (lagoon green / mango gold)
+   - Capybara profile viewer with 5 transition effects
    - Auto-play, keyboard nav, progress bar
-   - Animated starfield (cosmic background)
+   - Animated starfield (ambient background)
    =============================================================== */
 
 (() => {
@@ -13,48 +13,48 @@
   /* ---------- Slides data ---------- */
   const SLIDES = [
     {
-      title: "Andromeda Drift",
-      text: "М’яка SVG-дисторсія з обертанням турбулентного шуму — кадр стікає в наступний, наче ртуть.",
-      img: "https://images.unsplash.com/photo-1462331940025-496dfbfc7564?auto=format&fit=crop&w=2000&q=80"
+      title: "Мандаринка",
+      text: "Спокійна капібара для сімейного знайомства, фотосесій і м’якої адаптації до нового дому.",
+      img: "https://images.unsplash.com/photo-1577049205905-e4d91edc0a00?auto=format&fit=crop&w=2000&q=80"
     },
     {
-      title: "Orion Nebula",
-      text: "Радіальна скляна лінза розширюється з центру, відкриваючи новий кадр з хроматичною аберацією.",
-      img: "https://images.unsplash.com/photo-1419242902214-272b3f66ee7a?auto=format&fit=crop&w=2000&q=80"
+      title: "Бублик",
+      text: "Соціальний самець для оренди на камерні події: любить воду, салат і неквапливі знайомства.",
+      img: "https://images.unsplash.com/photo-1712743586807-93f857693f3f?auto=format&fit=crop&w=2000&q=80"
     },
     {
-      title: "Cosmic Ridge",
-      text: "Шторка з рідкого скла з власним specular-світлом протягує наступне зображення.",
-      img: "https://images.unsplash.com/photo-1506318137071-a8e063b4bec0?auto=format&fit=crop&w=2000&q=80"
+      title: "Лагуна",
+      text: "Найкраща для брендових фото: позує поруч із доглядачем і спокійно реагує на камеру.",
+      img: "https://images.unsplash.com/photo-1752206493974-4d46980d6521?auto=format&fit=crop&w=2000&q=80"
     },
     {
-      title: "Northern Aurora",
-      text: "Класичний слайд з 200px смугою рідкого скла на стику кадрів — рефракція + світлова хвиля.",
-      img: "https://images.unsplash.com/photo-1465101046530-73398c7f28ca?auto=format&fit=crop&w=2000&q=80"
+      title: "Карамель",
+      text: "Молода капібара з пакета Starter Capy — лагідна, допитлива і добре соціалізована.",
+      img: "https://images.unsplash.com/photo-1683479452479-21a4f12672d2?auto=format&fit=crop&w=2000&q=80"
     },
     {
-      title: "Deep Field",
-      text: "Кадр пікселізується, потім розтікається й збирається в новий — найдраматичніший перехід.",
-      img: "https://images.unsplash.com/photo-1543722530-d2c3201371e7?auto=format&fit=crop&w=2000&q=80"
+      title: "Тихон",
+      text: "Ідеальний компаньйон для Family Duo: спокійний характер, любить басейн і стабільний режим.",
+      img: "https://images.unsplash.com/photo-1692618041289-37bc71dc789b?auto=format&fit=crop&w=2000&q=80"
     },
     {
-      title: "Liquid Horizon",
-      text: "Дисплейс-морф з накладеним specular highlight — найбільш «iOS 26»-ний кадр.",
-      img: "https://images.unsplash.com/photo-1542273917363-3b1817f69a2d?auto=format&fit=crop&w=2000&q=80"
+      title: "Мокко",
+      text: "Преміальний профіль для приватних консультацій: розкажемо про простір, раціон і щоденний догляд.",
+      img: "https://images.unsplash.com/photo-1701772165288-39c9ef3775c0?auto=format&fit=crop&w=2000&q=80"
     }
   ];
 
   const EFFECTS = [
-    { id: "liquid-morph", name: "Liquid Morph", duration: 1400 },
+    { id: "liquid-morph", name: "Lagoon Morph", duration: 1400 },
     { id: "glass-wipe", name: "Glass Wipe", duration: 1400 },
-    { id: "cosmic-portal", name: "Cosmic Portal", duration: 1400 },
-    { id: "refraction-slide", name: "Refraction Slide", duration: 1300 },
-    { id: "liquify-pixels", name: "Liquify Pixels", duration: 1500 }
+    { id: "cosmic-portal", name: "Spa Portal", duration: 1400 },
+    { id: "refraction-slide", name: "River Slide", duration: 1300 },
+    { id: "liquify-pixels", name: "Mango Liquify", duration: 1500 }
   ];
 
   const ACCENTS = {
-    cosmic: { id: "cosmic", label: "Cosmic Blue" },
-    sky:    { id: "sky",    label: "Cosmic Sky" }
+    cosmic: { id: "cosmic", label: "Lagoon Green" },
+    sky:    { id: "sky",    label: "Mango Gold" }
   };
 
   const AUTO_INTERVAL = 4500;
@@ -136,7 +136,7 @@
     target.style.backgroundImage = `url("${SLIDES[index].img}")`;
   }
   function paintInfo(index) {
-    eyebrow.textContent = `Кадр ${String(index + 1).padStart(2, "0")}`;
+    eyebrow.textContent = `Профіль ${String(index + 1).padStart(2, "0")}`;
     titleEl.textContent = SLIDES[index].title;
     textEl.textContent = SLIDES[index].text;
     counterCurrent.textContent = String(index + 1).padStart(2, "0");
