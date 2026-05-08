@@ -1,17 +1,17 @@
 /* ============================================================
-   LiquidGlass v2 — base layer (tokens, layout, sections, type)
+   Capybara House — base layer (tokens, layout, sections, type)
    ============================================================ */
 
 :root {
-  /* ---------- Cosmic palette (default accent: cosmic) ---------- */
-  --cosmic-deep: #02030a;
-  --cosmic-ink: #060924;
-  --cosmic-navy: #0a1f7a;
-  --cosmic-blue: #1f3cff;
-  --cosmic-blue-soft: #3a5cff;
-  --cosmic-sky: #27a8ff;
-  --cosmic-sky-soft: #7ed4ff;
-  --cosmic-haze: #a3c8ff;
+  /* ---------- Capybara palette (default accent: lagoon) ---------- */
+  --cosmic-deep: #03110c;
+  --cosmic-ink: #082018;
+  --cosmic-navy: #175b3d;
+  --cosmic-blue: #28b56f;
+  --cosmic-blue-soft: #6de4a4;
+  --cosmic-sky: #f2a93b;
+  --cosmic-sky-soft: #ffd27a;
+  --cosmic-haze: #c7f4d9;
 
   /* Accent (re-mapped by [data-accent]) */
   --accent: var(--cosmic-blue);
@@ -20,7 +20,7 @@
   --accent-2-soft: var(--cosmic-sky-soft);
 
   /* Surfaces (dark default) */
-  --bg: radial-gradient(140% 90% at 50% 0%, #06122e 0%, #02030a 55%, #000004 100%);
+  --bg: radial-gradient(140% 90% at 50% 0%, #123d2d 0%, #03110c 55%, #010504 100%);
   --bg-flat: #02040d;
   --ink: #e6efff;
   --ink-dim: rgba(230, 239, 255, 0.72);
@@ -54,18 +54,18 @@
   --radius-xl: 44px;
 }
 
-/* ---------- Accent: cosmic light blue (sky) ---------- */
+/* ---------- Accent: mango gold ---------- */
 [data-accent="sky"] {
   --accent: var(--cosmic-sky);
   --accent-soft: var(--cosmic-sky-soft);
   --accent-2: var(--cosmic-blue);
   --accent-2-soft: var(--cosmic-blue-soft);
-  --bg: radial-gradient(140% 90% at 50% 0%, #082544 0%, #03081a 55%, #000007 100%);
+  --bg: radial-gradient(140% 90% at 50% 0%, #4d2f08 0%, #160d05 55%, #050200 100%);
 }
 
 /* ---------- Light theme ---------- */
 [data-theme="light"] {
-  --bg: radial-gradient(140% 90% at 50% 0%, #e7efff 0%, #cfd9f4 55%, #b9c8ec 100%);
+  --bg: radial-gradient(140% 90% at 50% 0%, #effff3 0%, #d8f2dd 55%, #bde2c7 100%);
   --bg-flat: #e9eff9;
   --ink: #06122e;
   --ink-dim: rgba(6, 18, 46, 0.72);
@@ -84,7 +84,7 @@
                   0 8px 24px -8px rgba(10, 25, 60, 0.18);
 }
 [data-theme="light"][data-accent="sky"] {
-  --bg: radial-gradient(140% 90% at 50% 0%, #d6ecff 0%, #b8d8f8 55%, #94c0ee 100%);
+  --bg: radial-gradient(140% 90% at 50% 0%, #fff4d7 0%, #f7d99a 55%, #e8b95f 100%);
 }
 
 /* ============================================================
@@ -657,11 +657,11 @@ section {
 .card__photo--a { background-image: var(--card-img-a); z-index: 1; }
 .card__photo--b { background-image: var(--card-img-b); z-index: 2; opacity: 0; }
 
-.card[data-card="liquid-morph"]   { --card-img-a: url("https://images.unsplash.com/photo-1542273917363-3b1817f69a2d?auto=format&fit=crop&w=900&q=70"); --card-img-b: url("https://images.unsplash.com/photo-1462331940025-496dfbfc7564?auto=format&fit=crop&w=900&q=70"); }
-.card[data-card="glass-wipe"]     { --card-img-a: url("https://images.unsplash.com/photo-1462331940025-496dfbfc7564?auto=format&fit=crop&w=900&q=70"); --card-img-b: url("https://images.unsplash.com/photo-1419242902214-272b3f66ee7a?auto=format&fit=crop&w=900&q=70"); }
-.card[data-card="cosmic-portal"]  { --card-img-a: url("https://images.unsplash.com/photo-1419242902214-272b3f66ee7a?auto=format&fit=crop&w=900&q=70"); --card-img-b: url("https://images.unsplash.com/photo-1506318137071-a8e063b4bec0?auto=format&fit=crop&w=900&q=70"); }
-.card[data-card="refraction-slide"] { --card-img-a: url("https://images.unsplash.com/photo-1506318137071-a8e063b4bec0?auto=format&fit=crop&w=900&q=70"); --card-img-b: url("https://images.unsplash.com/photo-1465101046530-73398c7f28ca?auto=format&fit=crop&w=900&q=70"); }
-.card[data-card="liquify-pixels"] { --card-img-a: url("https://images.unsplash.com/photo-1465101046530-73398c7f28ca?auto=format&fit=crop&w=900&q=70"); --card-img-b: url("https://images.unsplash.com/photo-1543722530-d2c3201371e7?auto=format&fit=crop&w=900&q=70"); }
+.card[data-card="liquid-morph"]   { --card-img-a: url("https://images.unsplash.com/photo-1577049205905-e4d91edc0a00?auto=format&fit=crop&w=900&q=70"); --card-img-b: url("https://images.unsplash.com/photo-1712743586807-93f857693f3f?auto=format&fit=crop&w=900&q=70"); }
+.card[data-card="glass-wipe"]     { --card-img-a: url("https://images.unsplash.com/photo-1712743586807-93f857693f3f?auto=format&fit=crop&w=900&q=70"); --card-img-b: url("https://images.unsplash.com/photo-1752206493974-4d46980d6521?auto=format&fit=crop&w=900&q=70"); }
+.card[data-card="cosmic-portal"]  { --card-img-a: url("https://images.unsplash.com/photo-1752206493974-4d46980d6521?auto=format&fit=crop&w=900&q=70"); --card-img-b: url("https://images.unsplash.com/photo-1683479452479-21a4f12672d2?auto=format&fit=crop&w=900&q=70"); }
+.card[data-card="refraction-slide"] { --card-img-a: url("https://images.unsplash.com/photo-1692618041289-37bc71dc789b?auto=format&fit=crop&w=900&q=70"); --card-img-b: url("https://images.unsplash.com/photo-1701772165288-39c9ef3775c0?auto=format&fit=crop&w=900&q=70"); }
+.card[data-card="liquify-pixels"] { --card-img-a: url("https://images.unsplash.com/photo-1701772165288-39c9ef3775c0?auto=format&fit=crop&w=900&q=70"); --card-img-b: url("https://images.unsplash.com/photo-1577049205905-e4d91edc0a00?auto=format&fit=crop&w=900&q=70"); }
 
 /* Card-level previews — auto-loop animations */
 .card[data-card="liquid-morph"] .card__photo--b { animation: card-morph-b 6s var(--ease) infinite; }
@@ -780,6 +780,11 @@ section {
 }
 
 .card__title { font: 700 18px/1.2 var(--font-display); margin: 4px 0 0; }
+.card__price {
+  font: 700 14px/1 var(--font-display);
+  color: var(--accent-2-soft);
+  margin: -4px 0 0;
+}
 .card__text { font: 400 14px/1.55 var(--font-sans); color: var(--ink-dim); margin: 0; }
 .card__tags {
   display: flex; flex-wrap: wrap; gap: 6px;
